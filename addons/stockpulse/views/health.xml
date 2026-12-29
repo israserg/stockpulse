@@ -15,13 +15,14 @@
             <h2>Low stock</h2>
             <p t-if="not low_stock">No product is below its minimum.</p>
             <table t-if="low_stock">
-                <tr><th>Product</th><th>Location</th><th>On hand</th><th>Minimum</th><th>Shortage</th></tr>
+                <tr><th>Product</th><th>Location</th><th>On hand</th><th>Minimum</th><th>Shortage</th><th>Expected receipt (UTC)</th></tr>
                 <tr t-foreach="low_stock" t-as="row">
                     <td t-out="row['product']"/>
                     <td t-out="row['location']"/>
                     <td t-out="row['on_hand']"/>
                     <td t-out="row['minimum']"/>
                     <td t-out="row['shortage']"/>
+                    <td t-out="row['expected_date']"/>
                 </tr>
             </table>
             <h2>Late deliveries</h2>
