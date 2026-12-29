@@ -42,6 +42,9 @@ Raise `version` in `addons/stockpulse/__manifest__.py` with every change.
 
 ## CI and release
 - `tests` runs on every pull request: the same `scripts/test_local.py` on a GitHub-hosted runner.
+- `claude-review` reviews every pull request with Claude, approves or requests changes, and turns on auto-merge.
+  The branch ruleset on `main` (one approval, `tests` green) decides when GitHub merges. Secrets:
+  `CLAUDE_CODE_OAUTH_TOKEN`, `REVIEW_APP_ID`, `REVIEW_APP_PRIVATE_KEY`; the review app must be installed here.
 - `release` runs on every push to `main`: builds the image, installs the module from it on an empty database, and
   publishes `ghcr.io/israserg/stockpulse:<manifest version>`. A published version is never overwritten.
 - With the secrets `REVIEW_APP_ID` and `REVIEW_APP_PRIVATE_KEY` it also opens a pull request in `onprem-k3s-training`
