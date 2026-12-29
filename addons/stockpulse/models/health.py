@@ -20,22 +20,36 @@ class StockPulse(models.AbstractModel):
                 ["date:min"],
             )
         )
-        rows = [
-            {
-                "product": rule.product_id.display_name,
-                "location": rule.location_id.complete_name,
-                "on_hand": rule.qty_on_hand,
-                "minimum": rule.product_min_qty,
-                "shortage": rule.product_min_qty - rule.qty_on_hand,
-                "expected_date": (
-                    fields.Datetime.to_string(expected[rule.product_id])
-                    if expected.get(rule.product_id)
-                    else ""
-                ),
-            }
-            for rule in rules
-            if rule.product_uom.compare(rule.qty_on_hand, rule.product_min_qty) < 0
-        ]
+        def reserved_qty(rule):
+            quants = self.env["stock.quant"].search(
+                [
+                    ("product_id", "=", rule.product_id.id),
+                    ("location_id", "child_of", rule.location_id.id),
+                ]
+            )
+            return float(sum(quants.mapped("reserved_quantity")))
+
+        rows = []
+        for rule in rules:
+            if rule.product_uom.compare(rule.qty_on_hand, rule.product_min_qty) >= 0:
+                continue
+            reserved = reserved_qty(rule)
+            rows.append(
+                {
+                    "product": rule.product_id.display_name,
+                    "location": rule.location_id.complete_name,
+                    "on_hand": rule.qty_on_hand,
+                    "minimum": rule.product_min_qty,
+                    "shortage": rule.product_min_qty - rule.qty_on_hand,
+                    "expected_date": (
+                        fields.Datetime.to_string(expected[rule.product_id])
+                        if expected.get(rule.product_id)
+                        else ""
+                    ),
+                    "reserved": reserved,
+                    "available": rule.qty_on_hand - reserved,
+                }
+            )
         return sorted(rows, key=lambda row: -row["shortage"])
 
     @api.model
