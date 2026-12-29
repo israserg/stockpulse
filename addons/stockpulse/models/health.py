@@ -1,0 +1,44 @@
+from odoo import api, fields, models
+
+
+class StockPulse(models.AbstractModel):
+    _name = "stockpulse.health"
+    _description = "Stock health figures"
+
+    @api.model
+    def low_stock(self):
+        """Products below the minimum of their reordering rule, biggest shortage first."""
+        rules = self.env["stock.warehouse.orderpoint"].search([])
+        rows = [
+            {
+                "product": rule.product_id.display_name,
+                "location": rule.location_id.complete_name,
+                "on_hand": rule.qty_on_hand,
+                "minimum": rule.product_min_qty,
+                "shortage": rule.product_min_qty - rule.qty_on_hand,
+            }
+            for rule in rules
+            if rule.product_uom.compare(rule.qty_on_hand, rule.product_min_qty) < 0
+        ]
+        return sorted(rows, key=lambda row: -row["shortage"])
+
+    @api.model
+    def late_deliveries(self):
+        """Open deliveries whose scheduled date has passed, oldest first."""
+        pickings = self.env["stock.picking"].search(
+            [
+                ("picking_type_code", "=", "outgoing"),
+                ("state", "in", ["waiting", "confirmed", "assigned"]),
+                ("scheduled_date", "<", fields.Datetime.now()),
+            ],
+            order="scheduled_date",
+        )
+        return [
+            {
+                "reference": picking.name,
+                "contact": picking.partner_id.display_name or "",
+                "scheduled": fields.Datetime.to_string(picking.scheduled_date),
+                "state": picking.state,
+            }
+            for picking in pickings
+        ]

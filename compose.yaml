@@ -1,0 +1,27 @@
+# Local development only: default passwords, reachable from this machine only.
+name: stockpulse
+services:
+  db:
+    image: postgres:17-alpine
+    environment: {POSTGRES_USER: odoo, POSTGRES_PASSWORD: odoo, POSTGRES_DB: postgres}
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD, pg_isready, -U, odoo]
+      interval: 3s
+      retries: 20
+  odoo:
+    build: .
+    depends_on:
+      db: {condition: service_healthy}
+    environment: {HOST: db, USER: odoo, PASSWORD: odoo}
+    # -i installs the module on a new database, -u applies our changes on every later start.
+    command: [odoo, -d, stockpulse, -i, stockpulse, -u, stockpulse, --db-filter, "^stockpulse$$"]
+    ports: ["127.0.0.1:8069:8069"]
+    volumes:
+      - ./addons:/mnt/extra-addons:ro
+      - data:/var/lib/odoo
+    healthcheck:
+      test: [CMD, curl, -fsS, "http://localhost:8069/stockpulse/version"]
+      interval: 5s
+      retries: 60
+volumes: {db: {}, data: {}}

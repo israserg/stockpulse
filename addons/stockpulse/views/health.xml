@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="health_page">
+        <t t-call="web.layout">
+            <t t-set="title">Stock Health</t>
+            <t t-set="head">
+                <style>
+                    body { font-family: sans-serif; margin: 2rem; overflow: auto; }
+                    table { border-collapse: collapse; margin-bottom: 2rem; }
+                    th, td { border: 1px solid #ccc; padding: .4rem .8rem; text-align: left; }
+                </style>
+            </t>
+            <p><a href="/odoo">Back to Odoo</a></p>
+            <h1>Stock Health</h1>
+            <h2>Low stock</h2>
+            <p t-if="not low_stock">No product is below its minimum.</p>
+            <table t-if="low_stock">
+                <tr><th>Product</th><th>Location</th><th>On hand</th><th>Minimum</th><th>Shortage</th></tr>
+                <tr t-foreach="low_stock" t-as="row">
+                    <td t-out="row['product']"/>
+                    <td t-out="row['location']"/>
+                    <td t-out="row['on_hand']"/>
+                    <td t-out="row['minimum']"/>
+                    <td t-out="row['shortage']"/>
+                </tr>
+            </table>
+            <h2>Late deliveries</h2>
+            <p t-if="not late_deliveries">No delivery is late.</p>
+            <table t-if="late_deliveries">
+                <tr><th>Reference</th><th>Contact</th><th>Scheduled (UTC)</th><th>State</th></tr>
+                <tr t-foreach="late_deliveries" t-as="row">
+                    <td t-out="row['reference']"/>
+                    <td t-out="row['contact']"/>
+                    <td t-out="row['scheduled']"/>
+                    <td t-out="row['state']"/>
+                </tr>
+            </table>
+        </t>
+    </template>
+
+    <record id="action_health" model="ir.actions.act_url">
+        <field name="name">Stock Health</field>
+        <field name="url">/stockpulse/health</field>
+        <field name="target">self</field>
+    </record>
+    <menuitem id="menu_health" name="Stock Health" parent="stock.menu_stock_root" sequence="90"
+              action="action_health" groups="stock.group_stock_user"/>
+</odoo>
