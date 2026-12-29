@@ -39,3 +39,11 @@ Raise `version` in `addons/stockpulse/__manifest__.py` with every change.
 
     docker compose stop              # keep the data
     docker compose down -v           # delete the database
+
+## CI and release
+- `tests` runs on every pull request: the same `scripts/test_local.py` on a GitHub-hosted runner.
+- `release` runs on every push to `main`: builds the image, installs the module from it on an empty database, and
+  publishes `ghcr.io/israserg/stockpulse:<manifest version>`. A published version is never overwritten.
+- With the secrets `REVIEW_APP_ID` and `REVIEW_APP_PRIVATE_KEY` it also opens a pull request in `onprem-k3s-training`
+  that moves the image pin in `11-fleet-stockpulse/deploy/fleet.yaml`, once that file exists.
+
