@@ -9,6 +9,17 @@ class StockPulse(models.AbstractModel):
     def low_stock(self):
         """Products below the minimum of their reordering rule, biggest shortage first."""
         rules = self.env["stock.warehouse.orderpoint"].search([])
+        expected = dict(
+            self.env["stock.move"]._read_group(
+                [
+                    ("product_id", "in", rules.product_id.ids),
+                    ("picking_type_id.code", "=", "incoming"),
+                    ("state", "in", ["waiting", "confirmed", "partially_available", "assigned"]),
+                ],
+                ["product_id"],
+                ["date:min"],
+            )
+        )
         rows = [
             {
                 "product": rule.product_id.display_name,
@@ -16,6 +27,11 @@ class StockPulse(models.AbstractModel):
                 "on_hand": rule.qty_on_hand,
                 "minimum": rule.product_min_qty,
                 "shortage": rule.product_min_qty - rule.qty_on_hand,
+                "expected_date": (
+                    fields.Datetime.to_string(expected[rule.product_id])
+                    if expected.get(rule.product_id)
+                    else ""
+                ),
             }
             for rule in rules
             if rule.product_uom.compare(rule.qty_on_hand, rule.product_min_qty) < 0
