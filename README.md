@@ -15,7 +15,7 @@ Open http://localhost:8069 (login `admin`, password `admin`), then Inventory > S
 |---|---|---|
 | `/stockpulse/version` | no | installed module version |
 | `/stockpulse/api/low-stock` | yes | products below the minimum of their reordering rule |
-| `/stockpulse/api/late-deliveries` | yes | open deliveries with a past scheduled date |
+| `/stockpulse/api/late-deliveries` | yes | open deliveries with a past scheduled date, with `days_overdue` (full 24h periods) |
 | `/stockpulse/health` | yes | both, as a page |
 
 ## Test
