@@ -55,11 +55,12 @@ class StockPulse(models.AbstractModel):
     @api.model
     def late_deliveries(self):
         """Open deliveries whose scheduled date has passed, oldest first."""
+        now = fields.Datetime.now()
         pickings = self.env["stock.picking"].search(
             [
                 ("picking_type_code", "=", "outgoing"),
                 ("state", "in", ["waiting", "confirmed", "assigned"]),
-                ("scheduled_date", "<", fields.Datetime.now()),
+                ("scheduled_date", "<", now),
             ],
             order="scheduled_date",
         )
@@ -68,6 +69,7 @@ class StockPulse(models.AbstractModel):
                 "reference": picking.name,
                 "contact": picking.partner_id.display_name or "",
                 "scheduled": fields.Datetime.to_string(picking.scheduled_date),
+                "days_overdue": (now - picking.scheduled_date).days,
                 "state": picking.state,
             }
             for picking in pickings

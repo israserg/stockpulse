@@ -30,11 +30,12 @@
             <h2>Late deliveries</h2>
             <p t-if="not late_deliveries">No delivery is late.</p>
             <table t-if="late_deliveries">
-                <tr><th>Reference</th><th>Contact</th><th>Scheduled (UTC)</th><th>State</th></tr>
+                <tr><th>Reference</th><th>Contact</th><th>Scheduled (UTC)</th><th>Days overdue</th><th>State</th></tr>
                 <tr t-foreach="late_deliveries" t-as="row">
                     <td t-out="row['reference']"/>
                     <td t-out="row['contact']"/>
                     <td t-out="row['scheduled']"/>
+                    <td t-out="row['days_overdue']"/>
                     <td t-out="row['state']"/>
                 </tr>
             </table>
