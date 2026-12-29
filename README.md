@@ -25,6 +25,10 @@ Open http://localhost:8069 (login `admin`, password `admin`), then Inventory > S
 The tests run over HTTP against the running app (`BASE_URL`, default `http://127.0.0.1:8069`).
 They leave their records in the database, named `Test <id>`.
 
+Or against a throwaway copy of the app, built from this folder and removed afterwards (what the pipeline does):
+
+    .venv/bin/python scripts/test_local.py
+
 ## After a code change
 
     docker compose restart odoo      # upgrades the module on start
